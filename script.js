@@ -94,6 +94,13 @@ document.addEventListener('DOMContentLoaded', () => {
 
     // Patient Search Listener
     document.getElementById('patient-search').addEventListener('input', handlePatientSearch);
+    
+    //logout for mobile view 
+    const mobileLogoutBtn = document.getElementById('mobile-logout-btn');
+    if (mobileLogoutBtn) {
+        mobileLogoutBtn.addEventListener('click', handleLogout);
+    }
+
 });
 
 // AUTHENTICATION
