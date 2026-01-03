@@ -1,0 +1,352 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MediCore Clinic</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="style.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+
+<body>
+
+    <!-- TOAST CONTAINER -->
+    <div id="toast-container" class="toast-container"></div>
+
+    <!-- SYNC BADGE -->
+    <div id="sync-badge" class="sync-badge hidden" onclick="syncData()">
+        <i class="fa-solid fa-cloud-arrow-up" id="sync-icon"></i>
+        <span>Syncing...</span>
+        <span class="count" id="sync-count">0</span>
+    </div>
+
+    <!-- DISEASE AUTOCOMPLETE -->
+    <datalist id="disease-list">
+        <option value="Fever">
+        <option value="Common Cold">
+        <option value="Headache">
+        <option value="Diabetes">
+        <option value="Hypertension">
+        <option value="Asthma">
+        <option value="Typhoid">
+        <option value="Malaria">
+        <option value="Dengue">
+        <option value="Gastritis">
+        <option value="Arthritis">
+        <option value="Allergy">
+        <option value="Viral Infection">
+    </datalist>
+
+    <div id="loading-overlay" class="loading-overlay hidden">
+        <div class="spinner"></div>
+        <p>Loading...</p>
+    </div>
+
+    <!-- Login Overlay -->
+    <div id="login-overlay">
+        <div class="login-container">
+            <div class="clinic-branding">
+                <i class="fa-solid fa-heart-pulse logo-icon"></i>
+                <h1 id="login-clinic-name">MediCore Clinic</h1>
+                <p>Clinic Management System</p>
+            </div>
+            <div class="login-box">
+                <h2>Welcome Back</h2>
+                <form id="login-form">
+                    <div class="form-group">
+                        <label>Username</label>
+                        <input type="text" id="login-user" required placeholder="User ID">
+                    </div>
+                    <div class="form-group">
+                        <label>Password</label>
+                        <input type="password" id="login-pass" required placeholder="••••••">
+                    </div>
+                    <button type="submit" class="btn-primary full-width">Login</button>
+                    <p class="login-footer">Powered by AntiGravity</p>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <div class="app-container hidden" id="main-app">
+        <aside class="sidebar">
+            <div class="logo">
+                <i class="fa-solid fa-heart-pulse"></i>
+                <span id="sidebar-clinic-name">MediCore</span>
+            </div>
+            <nav>
+                <button class="nav-btn active" data-tab="dashboard">
+                    <i class="fa-solid fa-chart-pie"></i> Dashboard
+                </button>
+                <button class="nav-btn" data-tab="patients">
+                    <i class="fa-solid fa-users"></i> Patients
+                </button>
+                <button class="nav-btn" data-tab="doctor-view">
+                    <i class="fa-solid fa-stethoscope"></i> Doctor View
+                </button>
+                <button class="nav-btn" data-tab="appointments">
+                    <i class="fa-solid fa-calendar-check"></i> Appointments
+                </button>
+            </nav>
+            <div class="user-profile">
+                <div class="avatar" id="clinic-logo"><i class="fa-solid fa-user-doctor"></i></div>
+                <div class="info">
+                    <span class="name" id="display-doc-name">Dr. Brahmanandham</span>
+                    <span class="role" id="display-clinic-name">MediCore Clinic</span>
+                    <span class="role" style="font-size:0.7rem; color:#6b7280" id="display-spec">General
+                        Physician</span>
+                </div>
+                <button id="logout-btn" title="Logout"><i class="fa-solid fa-right-from-bracket"></i></button>
+            </div>
+        </aside>
+
+        <!-- Mobile Header (Visible only on mobile) -->
+        <header class="mobile-header" style="display: none;">
+            <div class="logo-mobile">
+                <i class="fa-solid fa-heart-pulse"></i>
+                <span>MediCore</span>
+            </div>
+            <button id="mobile-logout-btn" onclick="logout()"><i class="fa-solid fa-right-from-bracket"></i></button>
+        </header>
+
+        <main class="main-content">
+
+            <!-- Dashboard Section -->
+            <section id="dashboard" class="tab-content active">
+                <header>
+                    <h1>Dashboard</h1>
+                    <p class="date-display" id="current-date">October 24, 2023</p>
+                </header>
+
+                <div class="stats-grid">
+                    <div class="stat-card">
+                        <div class="icon-box"><i class="fa-solid fa-user-injured"></i></div>
+                        <div class="stat-info">
+                            <h3>Total Patients</h3>
+                            <p id="total-patients">0</p>
+                        </div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="icon-box warning"><i class="fa-solid fa-calendar-day"></i></div>
+                        <div class="stat-info">
+                            <h3>Appointments Today</h3>
+                            <p id="today-appointments">0</p>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Patients Section -->
+            <section id="patients" class="tab-content">
+                <header class="section-header">
+                    <h1>Patients</h1>
+                    <div style="display:flex; gap:1rem; flex:1; max-width:600px; justify-content:flex-end;">
+                        <input type="text" id="patient-search" placeholder="Search by Name, OP, or Phone..."
+                            style="padding:0.6rem; border-radius:8px; border:1px solid #ddd; width:100%; max-width:300px;">
+                        <button class="btn-primary" id="add-patient-btn"><i class="fa-solid fa-plus"></i> New
+                            Patient</button>
+                    </div>
+                </header>
+
+                <div class="card table-container">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>OP No</th>
+                                <th>Name</th>
+                                <th>Age</th>
+                                <th>Gender</th>
+                                <th>Phone</th>
+                                <th>Place</th>
+                                <th>Action</th>
+                            </tr>
+                        </thead>
+                        <tbody id="patient-list">
+                            <!-- Populated by JS -->
+                        </tbody>
+                    </table>
+                </div>
+            </section>
+
+            <!-- Doctor View Section -->
+            <section id="doctor-view" class="tab-content">
+                <header class="section-header" style="flex-direction:column; align-items:flex-start; gap:1rem;">
+                    <div style="width:100%; display:flex; justify-content:space-between; align-items:center">
+                        <h1>Daily Visits</h1>
+                        <div
+                            style="display:flex; align-items:center; gap:0.5rem; background:white; padding:0.25rem; border-radius:10px; border:1px solid #eee; box-shadow:0 2px 4px rgba(0,0,0,0.02)">
+                            <button id="prev-day-btn" class="icon-btn" style="border:none"><i
+                                    class="fa-solid fa-chevron-left"></i></button>
+                            <input type="date" id="doc-view-date-picker"
+                                style="border:none; font-family:inherit; font-weight:500; outline:none; color:var(--text-main)">
+                            <button id="next-day-btn" class="icon-btn" style="border:none"><i
+                                    class="fa-solid fa-chevron-right"></i></button>
+                        </div>
+                    </div>
+                </header>
+
+                <div class="stats-grid" style="grid-template-columns: repeat(3, 1fr); margin-bottom: 2rem;">
+                    <div class="stat-card">
+                        <div class="stat-info">
+                            <h3>Pending</h3>
+                            <p id="doc-pending">0</p>
+                        </div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-info">
+                            <h3>Checked</h3>
+                            <p id="doc-checked">0</p>
+                        </div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-info">
+                            <h3>Completed</h3>
+                            <p id="doc-completed">0</p>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="card">
+                    <div class="list-header"
+                        style="padding:1rem; border-bottom:1px solid #eee; display:flex; justify-content:space-between;">
+                        <h3>Patient Queue</h3>
+                    </div>
+                    <div id="doctor-queue-list">
+                        <!-- Populated by JS -->
+                        <div style="padding:2rem; text-align:center; color:#9ca3af">No appointments for today.</div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Appointments Section -->
+            <section id="appointments" class="tab-content">
+                <header class="section-header">
+                    <h1>Appointments</h1>
+                    <button class="btn-primary" id="add-appointment-btn"><i class="fa-solid fa-plus"></i> New
+                        Appointment</button>
+                </header>
+
+                <div class="card table-container">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Date</th>
+                                <th>Time</th>
+                                <th>Patient</th>
+                                <th>Reason</th>
+                                <th>Status</th>
+                            </tr>
+                        </thead>
+                        <tbody id="appointment-list">
+                            <!-- Populated by JS -->
+                        </tbody>
+                    </table>
+                </div>
+            </section>
+
+        </main>
+    </div>
+
+    <!-- Modals -->
+    <div id="patient-modal" class="modal hidden">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2>Add New Patient</h2>
+                <button class="close-modal"><i class="fa-solid fa-xmark"></i></button>
+            </div>
+            <form id="patient-form">
+                <input type="hidden" name="id" id="patient-id">
+                <div class="form-group">
+                    <label>Full Name</label>
+                    <input type="text" name="name" required placeholder="e.g. John Doe">
+                </div>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label>Age</label>
+                        <input type="number" name="age" required placeholder="30">
+                    </div>
+                    <div class="form-group">
+                        <label>Gender</label>
+                        <select name="gender" required>
+                            <option value="Male">Male</option>
+                            <option value="Female">Female</option>
+                            <option value="Other">Other</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label>Phone Number</label>
+                    <input type="tel" name="phone" required placeholder="1234567890" pattern="[0-9]*"
+                        oninput="this.value = this.value.replace(/[^0-9]/g, '')">
+                </div>
+                <div class="form-group">
+                    <label>Place</label>
+                    <input type="text" name="place" placeholder="e.g. New York">
+                </div>
+                <div class="form-group">
+                    <label>Past History</label>
+                    <textarea name="pastHistory" rows="2" placeholder="e.g. Diabetes, Hypertension..."></textarea>
+                </div>
+                <div class="form-group">
+                    <label>Present History (Complaint)</label>
+                    <input type="text" name="presentHistory" placeholder="e.g. Fever, Cough" list="disease-list">
+                </div>
+            </form>
+            <button type="submit" class="btn-primary full-width">Save Patient</button>
+        </div>
+    </div>
+
+    <div id="appointment-modal" class="modal hidden">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2>Schedule Appointment</h2>
+                <button class="close-modal"><i class="fa-solid fa-xmark"></i></button>
+            </div>
+            <form id="appointment-form">
+                <div class="form-group">
+                    <label>Patient</label>
+                    <select name="patientId" id="appointment-patient-select" required>
+                        <option value="">Select Patient</option>
+                    </select>
+                    <input type="hidden" name="patientName" id="appointment-patient-name">
+                </div>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label>Date</label>
+                        <input type="date" name="date" required>
+                    </div>
+                    <div class="form-group">
+                        <label>Time</label>
+                        <input type="time" name="time" required>
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label>Reason</label>
+                    <textarea name="reason" rows="3" placeholder="Checkup, consultation..."></textarea>
+                </div>
+                <button type="submit" class="btn-primary full-width">Schedule</button>
+            </form>
+        </div>
+    </div>
+
+    <!-- View Patient Modal -->
+    <div id="view-modal" class="modal hidden">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2>Patient Details</h2>
+                <button class="close-modal"><i class="fa-solid fa-xmark"></i></button>
+            </div>
+            <div id="view-content">
+                <!-- Populated JS -->
+            </div>
+        </div>
+    </div>
+
+    <script src="script.js"></script>
+</body>
+
+</html>
